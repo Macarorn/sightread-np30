@@ -14,10 +14,8 @@ It installs Docker if missing, downloads the image built by GitHub, starts it on
 sets up Tailscale (it prints a login link: open it and sign in). Drop `-- --tailscale` for a
 LAN-only install.
 
-> One-time on GitHub: after the first workflow run, open
-> https://github.com/users/Macarorn/packages/container/sightread-np30/settings and set
-> **Change package visibility -> Public**. Otherwise the server can't pull the image.
-> (Alternative: `git clone` the repo on the server and run `docker compose up -d --build`; slower.)
+> The image is public, so the server needs no GitHub login. (Alternative: `git clone` the repo on
+> the server and run `docker compose up -d --build`; slower.)
 
 ## 2. HTTPS (needed for the NP-30)
 
