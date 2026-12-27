@@ -9,7 +9,7 @@ import {
   toggleMasteredBar,
 } from '@/features/persist/library'
 import { SongPreview } from '@/features/SongPreview/SongPreview'
-import { usePlayerState } from '@/hooks'
+import { usePlayerState, useSize } from '@/hooks'
 import type { SongMetadata, VisualizationMode } from '@/types'
 import clsx from 'clsx'
 import { useAtomValue } from 'jotai'
@@ -23,6 +23,28 @@ const VIEWS: Array<{ id: VisualizationMode; label: string }> = [
   { id: 'sheet', label: 'Sheet Hero' },
   { id: 'score', label: 'Score' },
 ]
+
+// Sheet and score are drawn for a full-size player. Render them on a larger virtual canvas and
+// scale it down so a small preview shows the whole staff instead of a zoomed-in corner.
+const VIEW_SCALE: Record<VisualizationMode, number> = { 'falling-notes': 1, sheet: 0.42, score: 0.62 }
+
+function ScaledView({ scale, children }: { scale: number; children: React.ReactNode }) {
+  const { width, height, measureRef } = useSize()
+  return (
+    <div ref={measureRef} className="absolute inset-0 overflow-hidden">
+      <div
+        style={{
+          width: width / scale,
+          height: height / scale,
+          transform: `scale(${scale})`,
+          transformOrigin: '0 0',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
@@ -88,7 +110,9 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
           className="relative h-48 shrink-0 overflow-hidden rounded-xl border border-gray-200"
           style={{ background: light ? '#ffffff' : '#21242b' }}
         >
-          <SongPreview songId={id} source={source} visualization={view} />
+          <ScaledView key={view} scale={VIEW_SCALE[view]}>
+            <SongPreview songId={id} source={source} visualization={view} />
+          </ScaledView>
         </div>
         <div
           role="group"
