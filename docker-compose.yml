@@ -1,0 +1,10 @@
+services:
+  sightread:
+    # Pre-built by GitHub Actions on every push to main.
+    image: ghcr.io/macarorn/sightread-np30:latest
+    # To build on this machine instead:  docker compose up -d --build
+    build: .
+    container_name: sightread
+    restart: unless-stopped
+    ports:
+      - '8080:80'

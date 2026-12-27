@@ -1,0 +1,8 @@
+node_modules
+build
+.git
+.react-router
+public/soundfonts
+tsconfig.tsbuildinfo
+npm-debug.log*
+.env*
