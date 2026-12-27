@@ -25,6 +25,7 @@ fi
 echo ">> Downloading config to $DIR"
 mkdir -p "$DIR"
 curl -fsSL "$RAW/docker-compose.yml" -o "$DIR/docker-compose.yml"
+mkdir -p "$DIR/midi"
 cd "$DIR"
 
 echo ">> Pulling and starting Sightread (first time downloads ~600 MB)..."

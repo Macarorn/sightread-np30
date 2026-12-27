@@ -28,6 +28,16 @@ Tailscale admin console (DNS -> HTTPS Certificates) once.
 Install Tailscale (Windows/Mac/Android/iOS), sign in with the **same account**, and open the
 `https://...ts.net` address. It works at home and away from home, no router ports opened.
 
+## Shared MIDI library
+
+Imports done inside the app live in that browser only. To have songs on every device, copy
+`.mid` files into `~/sightread/midi` on the server (subfolders work). They show up under
+**Server** in Learn a song, no restart needed:
+
+```bash
+scp *.mid user@hp:~/sightread/midi/      # or just copy them on the server
+```
+
 ## Update / manage
 
 ```bash
@@ -37,4 +47,4 @@ sudo docker compose logs -f                              # logs
 sudo docker compose down                                 # stop
 ```
 
-Settings, folders and imported songs are stored in each browser (not on the server).
+Settings and folders, and songs imported inside the app, are stored in each browser (not on the server).

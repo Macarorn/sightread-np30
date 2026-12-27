@@ -26,7 +26,7 @@ import { SearchBox } from './components/Table/SearchBox'
 import { TableSkeleton } from './components/Table/Table'
 
 type View =
-  | { type: 'all' | 'builtin' | 'imported' }
+  | { type: 'all' | 'builtin' | 'imported' | 'server' }
   | { type: 'dir' | 'collection'; id: string }
 
 function SidebarItem({
@@ -79,6 +79,7 @@ export default function SelectSongPage() {
     all: songs.length,
     builtin: songs.filter((s) => s.source === 'builtin').length,
     imported: songs.filter(isImported).length,
+    server: songs.filter((s) => s.source === 'server').length,
   }
   const visibleSongs = songs.filter((s) => {
     switch (view.type) {
@@ -86,6 +87,8 @@ export default function SelectSongPage() {
         return s.source === 'builtin'
       case 'imported':
         return isImported(s)
+      case 'server':
+        return s.source === 'server'
       case 'dir':
         return s.source === 'local' && s.id.split('/')[0] === view.id
       case 'collection':
@@ -205,8 +208,11 @@ export default function SelectSongPage() {
                 ['all', 'All'],
                 ['builtin', 'Built-in'],
                 ['imported', 'Imported'],
+                ['server', 'Server'],
               ] as const
-            ).map(([type, label]) => (
+            )
+              .filter(([type]) => type !== 'server' || counts.server > 0)
+              .map(([type, label]) => (
               <button
                 key={type}
                 aria-pressed={view.type === type}

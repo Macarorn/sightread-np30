@@ -13,6 +13,10 @@ function getBuiltinSongUrl(id: string) {
   return `/music/songs/${id}`
 }
 
+export function getServerSongUrl(id: string) {
+  return `/library/${id.split('/').map(encodeURIComponent).join('/')}`
+}
+
 function getBase64Song(data: string): Song {
   const binaryMidi = base64ToBytes(data)
   return parseMidi(binaryMidi)
@@ -22,6 +26,8 @@ async function fetchSong(id: string, source: SongSource): Promise<Song> {
   if (source === 'builtin') {
     const url = getBuiltinSongUrl(id)
     return fetch(url).then(handleSong)
+  } else if (source === 'server') {
+    return fetch(getServerSongUrl(id)).then(handleSong)
   } else if (source === 'base64') {
     return getBase64Song(id)
   } else if (source === 'local') {
