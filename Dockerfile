@@ -1,10 +1,14 @@
-# --- build: compile the SPA (also downloads the soundfonts) ---
-FROM oven/bun:1 AS build
+# --- build: compile the SPA with Node (the Bun runtime picks a react-dom build that breaks
+# react-router's prerender step); Bun is only used to install deps and fetch the soundfonts ---
+FROM node:22-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tar \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm install -g bun@1
 WORKDIR /app
 COPY package.json bun.lockb ./
 RUN bun install
 COPY . .
-RUN bun run build
+RUN bun scripts/download-soundfonts.ts && node node_modules/@react-router/dev/bin.js build
 
 # --- run: tiny static server ---
 FROM nginx:alpine
