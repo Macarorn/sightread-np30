@@ -165,3 +165,75 @@
     --ring: 263.4 70% 50.4%;
   }
 }
+
+/*
+  Dark theme for the non-player pages. Tailwind v4 utilities read their colors from CSS
+  variables, so remapping the palette here flips bg-white / bg-gray-* / text-gray-* etc.
+  everywhere at once. Toggled via <html data-theme="dark"> (see features/theme.ts); the
+  /play routes opt out because they ship their own dark UI.
+*/
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-gray-50: #0f1014;
+  --color-gray-100: #1a1c23;
+  --color-gray-200: #292c37;
+  --color-gray-300: #3a3e4c;
+  --color-gray-400: #707687;
+  --color-gray-500: #959bab;
+  --color-gray-600: #adb3c1;
+  --color-gray-700: #c8ccd6;
+  --color-gray-800: #dfe2e9;
+  --color-gray-900: #f2f3f7;
+  --color-gray-950: #ffffff;
+  --color-slate-200: #292c37;
+  --color-slate-300: #3a3e4c;
+  --color-slate-700: #c8ccd6;
+  --color-violet-50: #221a3a;
+  --color-violet-100: #2c2150;
+  --color-violet-200: #3b2c6b;
+  --color-violet-700: #7c4ff0;
+  --color-violet-800: #c4b5fd;
+  --color-red-50: #3a1717;
+  --color-red-100: #4a1d1d;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-purple-lightest: #1d1730;
+  --color-purple-light: #2a2046;
+
+  --background: 228 17% 7%;
+  --foreground: 210 20% 96%;
+  --card: 228 15% 10%;
+  --card-foreground: 210 20% 96%;
+  --popover: 228 15% 10%;
+  --popover-foreground: 210 20% 96%;
+  --secondary: 228 12% 16%;
+  --secondary-foreground: 210 20% 96%;
+  --muted: 228 12% 16%;
+  --muted-foreground: 220 10% 65%;
+  --accent: 228 12% 16%;
+  --accent-foreground: 210 20% 96%;
+  --border: 228 12% 18%;
+  --input: 228 12% 18%;
+}
+
+/* Only solid surfaces flip; translucent white overlays (bg-white/10...) and text-white stay. */
+html[data-theme='dark'] .bg-white {
+  background-color: #181a21;
+}
+html[data-theme='dark'] .text-black {
+  color: #f4f5f8;
+}
+
+html[data-theme='dark'] body {
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-900);
+}
+
+html[data-theme='dark'] .shimmer {
+  background-image: linear-gradient(90deg, #1d2029 0%, #2a2d39 50%, #1d2029 100%);
+}
+
+html[data-theme='dark'] .glint-card:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}

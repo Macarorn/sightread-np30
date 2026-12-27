@@ -18,14 +18,19 @@ export async function loadInstrument(instrument: InstrumentName) {
   const soundfontDir = instrument === 'acoustic_grand_piano' ? 'SalC5Light2' : 'FluidR3_GM'
   const sfFetch = fetch(`/soundfonts/${soundfontDir}/${instrument}-mp3.js`)
 
-  let doneDownloadingRes: any
-  downloading[instrument] = new Promise((res) => (doneDownloadingRes = res))
-  try {
-    let sf = await parseMidiJsSoundfont(await (await sfFetch).text())
-    soundfonts[instrument] = sf
-    delete downloading[instrument]
-    doneDownloadingRes()
-  } catch (err) {
-    console.error(`Error fetching soundfont for: ${instrument}`, err)
-  }
+  downloading[instrument] = (async () => {
+    try {
+      const res = await sfFetch
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} for ${res.url}`)
+      }
+      soundfonts[instrument] = await parseMidiJsSoundfont(await res.text())
+    } catch (err) {
+      console.error(`Error fetching soundfont for: ${instrument}`, err)
+      throw err
+    } finally {
+      delete downloading[instrument]
+    }
+  })()
+  return downloading[instrument]
 }

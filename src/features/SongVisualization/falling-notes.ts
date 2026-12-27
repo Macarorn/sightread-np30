@@ -33,6 +33,7 @@ const colors = {
  */
 function getActiveNotes(state: State, inViewNotes: SongNote[]): Map<number, string> {
   const activeNotes = new Map<number, string>()
+  const waiting = state.player.wait
   for (let midiNote of midiState.getPressedNotes().keys()) {
     activeNotes.set(midiNote, 'grey')
   }
@@ -40,6 +41,13 @@ function getActiveNotes(state: State, inViewNotes: SongNote[]): Map<number, stri
     if (isPlayingNote(state, note)) {
       const transposed = getTransposedMidi(state, note)
       activeNotes.set(transposed, getNoteColor(state, note))
+    }
+  }
+  if (waiting) {
+    // Live feedback: green for the expected keys, red for wrong ones.
+    const expected = state.player.getExpectedMidi()
+    for (let midiNote of midiState.getPressedNotes().keys()) {
+      activeNotes.set(midiNote, expected.has(+midiNote) ? '#22c55e' : '#ef4444')
     }
   }
   return activeNotes
@@ -91,7 +99,10 @@ function deriveState(state: GivenState): State {
     }
   }
 
-  const { startNote, endNote } = getSongRange({ notes }, minNotes, state.transpose)
+  const { startNote, endNote } =
+    state.pianoRange === '76'
+      ? { startNote: 28, endNote: 103 } // E1-G7: 76-key keyboard
+      : getSongRange({ notes }, minNotes, state.transpose)
   const pianoMeasurements = getPianoRollMeasurements(state.windowWidth, { startNote, endNote })
   const { whiteHeight } = pianoMeasurements
   const pianoTopY = state.height - whiteHeight - 5

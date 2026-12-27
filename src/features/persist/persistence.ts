@@ -27,6 +27,62 @@ export const isInitializedAtom = jotai.atom<boolean>(false)
 
 const store = jotai.getDefaultStore()
 
+// Individually imported .mid files. Bytes are kept in IndexedDB.
+const IMPORTED_DIR_ID = 'imported'
+interface ImportedSong {
+  id: string
+  name: string
+  bytes: Uint8Array
+  duration: number
+  addedAt: number
+}
+let importedSongs: ImportedSong[] = []
+
+function importedMetadata(): SongMetadata[] {
+  return importedSongs.map((s) => ({
+    id: s.id,
+    title: s.name,
+    file: s.name,
+    source: 'local',
+    difficulty: 0,
+    duration: s.duration,
+  }))
+}
+
+function publishImported() {
+  const songs = new Map(store.get(localSongsAtom))
+  songs.set(IMPORTED_DIR_ID, importedMetadata())
+  store.set(localSongsAtom, songs)
+}
+
+export function getImportedSongBytes(id: string): Uint8Array | undefined {
+  return importedSongs.find((s) => s.id === id)?.bytes
+}
+
+/** Import a single .mid file so it shows up in the song list. Returns the new song id. */
+export async function importMidiFile(file: File): Promise<string> {
+  await initialize()
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const duration = parseMidi(bytes).duration // throws on invalid midi
+  const song: ImportedSong = {
+    id: `${IMPORTED_DIR_ID}/${crypto.randomUUID()}`,
+    name: file.name,
+    bytes,
+    duration,
+    addedAt: Date.now(),
+  }
+  importedSongs = [...importedSongs, song]
+  await idb.set(storageKeys.IMPORTED_SONGS, importedSongs)
+  publishImported()
+  return song.id
+}
+
+export async function removeImportedSong(id: string) {
+  importedSongs = importedSongs.filter((s) => s.id !== id)
+  await idb.set(storageKeys.IMPORTED_SONGS, importedSongs)
+  publishImported()
+}
+
 export async function initialize() {
   if (store.get(isInitializedAtom)) {
     return Promise.resolve()
@@ -36,6 +92,8 @@ export async function initialize() {
     return Promise.resolve()
   }
   try {
+    importedSongs = (await idb.get(storageKeys.IMPORTED_SONGS)) ?? []
+    publishImported()
     const dirs: LocalDir[] = (await idb.get(storageKeys.OBSERVED_DIRECTORIES)) ?? []
     store.set(localDirsAtom, dirs)
     const hasPermission = await Promise.all(dirs.map((dir) => checkPermission(dir.handle)))
@@ -121,6 +179,7 @@ export async function scanFolders() {
       const dirSongs = await scanFolder(dir)
       songs.set(dir.id, dirSongs)
     }
+    songs.set(IMPORTED_DIR_ID, importedMetadata())
     store.set(localSongsAtom, songs)
     resolve(undefined)
   } catch (error) {

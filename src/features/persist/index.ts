@@ -1,4 +1,6 @@
 export { usePersistedState } from './hooks'
+export * from './preferences'
+export * from './library'
 export {
   getPersistedSongSettings,
   setPersistedSongSettings,

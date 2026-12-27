@@ -5,8 +5,19 @@ import { Check, Gauge, Hourglass, Metronome, Pause, Play, Repeat, SkipBack, Volu
 import { round } from '@/utils'
 import clsx from 'clsx'
 import { useAtomValue } from 'jotai'
+import { ChevronDown, Timer } from 'lucide-react'
 import React from 'react'
-import { Button, Menu, MenuItem, MenuTrigger, TooltipTrigger } from 'react-aria-components'
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  TooltipTrigger,
+} from 'react-aria-components'
+import type { SongConfig } from '@/types'
+import { OptionRow, OptionSegmented, OptionSelect, OptionSwitch } from './OptionControls'
 import { getSpeedPresetOptions } from './speedPresets'
 
 type TransportBarProps = {
@@ -20,6 +31,12 @@ type TransportBarProps = {
   onToggleWaiting: () => void
   isMetronomeOn: boolean
   onToggleMetronome: () => void
+  hands: 'left' | 'right' | 'both'
+  onChangeHands: (hands: 'left' | 'right' | 'both') => void
+  metronome: SongConfig['metronome']
+  onChangeMetronome: (metronome: SongConfig['metronome']) => void
+  isCountdownOn: boolean
+  onToggleCountdown: () => void
 }
 
 export default function TransportBar({
@@ -33,6 +50,12 @@ export default function TransportBar({
   onToggleWaiting,
   isMetronomeOn,
   onToggleMetronome,
+  hands,
+  onChangeHands,
+  metronome,
+  onChangeMetronome,
+  isCountdownOn,
+  onToggleCountdown,
 }: TransportBarProps) {
   const player = usePlayer()
   const { currentTime, duration } = useSongScrubTimes()
@@ -44,8 +67,8 @@ export default function TransportBar({
   const speedOptions = getSpeedPresetOptions(bpmModifier)
 
   return (
-    <div className="flex h-12 items-center justify-between border-t border-[#23242b] bg-[#141419] px-4 text-gray-200">
-      <div className="flex items-center gap-3">
+    <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-t border-white/10 bg-[#0b0b0f] px-4 text-gray-200">
+      <div className="flex items-center gap-3 justify-self-start">
         <Button
           className="text-gray-400 transition hover:text-white"
           onPress={onClickRestart}
@@ -81,31 +104,118 @@ export default function TransportBar({
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-4">
-        <div className="flex flex-col items-end select-none">
-          <div className="flex items-baseline gap-1 font-mono select-none">
-            <span className="text-sm font-semibold text-white select-none">{currentTime}</span>
-            <span className="text-[11px] text-gray-500 select-none">/ {duration}</span>
+      <div className="flex items-center gap-5 justify-self-center">
+        <div className="flex flex-col items-center select-none">
+          <div className="flex items-baseline gap-1 font-mono">
+            <span className="text-sm font-semibold text-white">{currentTime}</span>
+            <span className="text-[11px] text-gray-500">/ {duration}</span>
           </div>
-          <span className="text-[10px] font-semibold tracking-wider text-violet-400 uppercase select-none">
+          <span className="text-[10px] font-semibold tracking-wider text-violet-400 uppercase">
             Measure {measure}
           </span>
         </div>
-        <div className="hidden h-6 w-px bg-[#2a2b32] md:block" />
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="h-6 w-px bg-white/10" />
+        <div
+          role="group"
+          aria-label="Hands"
+          className="flex items-center rounded-md border border-white/10 bg-white/5 p-0.5"
+        >
+          {(['both', 'left', 'right'] as const).map((id) => (
+            <Button
+              key={id}
+              aria-label={`${id} hands`}
+              aria-pressed={hands === id}
+              onPress={() => onChangeHands(id)}
+              onMouseDown={(event) => event.preventDefault()}
+              className={clsx(
+                'rounded px-2.5 py-0.5 text-xs font-medium transition',
+                hands === id ? 'bg-white text-black' : 'text-gray-400 hover:text-white',
+              )}
+            >
+              {id}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 justify-self-end">
+        <div className="flex items-center gap-0.5">
           <TogglePill
             isActive={isMetronomeOn}
             label="Metronome"
             icon={<Metronome />}
+            content="Metronome"
             onPress={onToggleMetronome}
           />
-          <TogglePill
-            isActive={isWaiting}
-            label="Wait mode"
-            icon={<Hourglass />}
-            content="Wait"
-            onPress={onToggleWaiting}
-          />
+          <DialogTrigger>
+            <Button
+              aria-label="Metronome settings"
+              className="rounded bg-[#1e2028] px-1 py-1.5 text-gray-400 transition hover:bg-[#232633] hover:text-white"
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
+            </Button>
+            <Popover placement="top" className="p-4">
+              <Dialog aria-label="Metronome settings" className="flex w-64 flex-col gap-3 outline-none">
+                <OptionRow label="Volume">
+                  <OptionSegmented
+                    label="Metronome volume"
+                    value={metronome.volume >= 0.85 ? 'high' : metronome.volume >= 0.6 ? 'med' : 'low'}
+                    onChange={(id) =>
+                      onChangeMetronome({
+                        ...metronome,
+                        volume: id === 'high' ? 0.85 : id === 'med' ? 0.6 : 0.3,
+                      })
+                    }
+                    options={[
+                      { id: 'low', label: 'low' },
+                      { id: 'med', label: 'med' },
+                      { id: 'high', label: 'high' },
+                    ]}
+                  />
+                </OptionRow>
+                <OptionRow label="Speed">
+                  <OptionSelect
+                    label="Metronome speed"
+                    value={String(metronome.speed)}
+                    onChange={(v) => onChangeMetronome({ ...metronome, speed: Number(v) })}
+                    options={[0.25, 0.5, 1, 2, 4]
+                      .concat(
+                        [0.25, 0.5, 1, 2, 4].includes(metronome.speed) ? [] : [metronome.speed],
+                      )
+                      .map((v) => ({ id: String(v), label: `${v}×` }))}
+                  />
+                </OptionRow>
+                <OptionRow label="Emphasize first beat">
+                  <OptionSwitch
+                    label="Emphasize first beat"
+                    isSelected={metronome.emphasizeFirst}
+                    onChange={(v) => onChangeMetronome({ ...metronome, emphasizeFirst: v })}
+                  />
+                </OptionRow>
+              </Dialog>
+            </Popover>
+          </DialogTrigger>
+        </div>
+        <TogglePill
+          isActive={isWaiting}
+          label="Wait mode"
+          icon={<Hourglass />}
+          content="Wait"
+          onPress={onToggleWaiting}
+        />
+        <TogglePill
+          isActive={isCountdownOn}
+          label="Countdown"
+          icon={<Timer />}
+          content="Countdown"
+          onPress={onToggleCountdown}
+        />
+        <TogglePill
+          isActive={isLooping}
+          label="Loop"
+          icon={<Repeat />}
+          content="Loop"
+          onPress={onToggleLoop}
+        />
           <MenuTrigger>
             <TooltipTrigger>
               <Button
@@ -156,15 +266,6 @@ export default function TransportBar({
               </Menu>
             </Popover>
           </MenuTrigger>
-        </div>
-        <div className="h-6 w-px bg-[#2a2b32]" />
-        <TogglePill
-          isActive={isLooping}
-          label="Loop"
-          icon={<Repeat />}
-          content="Loop"
-          onPress={onToggleLoop}
-        />
       </div>
     </div>
   )

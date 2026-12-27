@@ -27,6 +27,11 @@ async function fetchSong(id: string, source: SongSource): Promise<Song> {
   } else if (source === 'local') {
     await persistence.initialize()
 
+    const imported = persistence.getImportedSongBytes(id)
+    if (imported) {
+      return parseMidi(imported)
+    }
+
     return persistence
       .getSongHandle(id)
       .then((handle) => {

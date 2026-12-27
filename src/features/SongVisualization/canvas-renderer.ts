@@ -1,15 +1,18 @@
 import { KEY_SIGNATURE, NOTE_LABELS } from '@/features/theory'
-import { Hand, HandSettings } from '@/types'
+import { Hand, HandSettings, ScoreOptions } from '@/types'
 import { Player } from '../player'
 import { renderFallingVis } from './falling-notes'
+import { renderScoreVis } from './score'
 import { renderSheetVis } from './sheet'
 import { CanvasItem } from './utils'
 
 export type GivenState = {
   time: number
   noteLabels: NOTE_LABELS
+  scoreOptions?: ScoreOptions
+  pianoRange?: 'auto' | '76'
   coloredNotes: boolean
-  visualization: 'falling-notes' | 'sheet'
+  visualization: 'falling-notes' | 'sheet' | 'score'
   transpose: number
   windowWidth: number
   height: number
@@ -32,6 +35,8 @@ export type GivenState = {
 export function render(state: Readonly<GivenState>) {
   if (state.visualization === 'falling-notes') {
     renderFallingVis(state)
+  } else if (state.visualization === 'score') {
+    renderScoreVis(state)
   } else {
     renderSheetVis(state)
   }

@@ -85,9 +85,18 @@ export type Song = {
 }
 
 export type Clef = 'bass' | 'treble'
-export type VisualizationMode = 'falling-notes' | 'sheet'
+export type VisualizationMode = 'falling-notes' | 'sheet' | 'score'
 export type Hand = 'both' | 'left' | 'right' | 'none'
+export type ScoreOptions = {
+  cursor: 'continuous' | 'snap'
+  measureNumbers: 'all' | '4' | '8' | 'systems' | 'none'
+  emphasizeSounding: boolean
+}
 export type SongConfig = {
+  score?: ScoreOptions
+  pianoRange?: 'auto' | '76'
+  muteOtherHand?: boolean
+  computerKeyboard?: boolean
   left: boolean
   right: boolean
   waiting: boolean

@@ -11,7 +11,7 @@ function MaxWidthWrapper(props: PropsWithChildren<{ as?: any; className?: string
 export function MarketingFooter() {
   return (
     <footer
-      className="bg-foreground/[0.02] dark:bg-foreground/[0.01] w-full border-t border-gray-200 dark:border-gray-800"
+      className="bg-foreground/[0.02] w-full border-t border-gray-200"
       aria-labelledby="footer-heading"
     >
       <h2 id="footer-heading" className="sr-only">

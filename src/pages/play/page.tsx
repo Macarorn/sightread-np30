@@ -27,6 +27,14 @@ import { useAtomValue } from 'jotai'
 import { AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import {
+  applyPreferences,
+  getPreferences,
+  preferencesFromConfig,
+  recordPlayed,
+  savePreferences,
+} from '@/features/persist'
+import { DEFAULT_SCORE_OPTIONS } from '@/features/SongVisualization/score'
 import { SettingsPanel, TopBar } from './components'
 import CountdownOverlay from './components/CountdownOverlay'
 import { MidiModal } from './components/MidiModal'
@@ -136,6 +144,8 @@ export default function PlaySongPage() {
   const [toastKey, setToastKey] = useState<string>('')
   const toastKeyRef = useRef(toastKey)
 
+  const prefsReady = useRef(false)
+  const suppressPrefSave = useRef(false)
   const [songConfig, setSongConfig] = useSongSettings(id)
   const isRecording = !!recording
   const isLooping = songConfig.loop?.enabled ?? false
@@ -163,6 +173,7 @@ export default function PlaySongPage() {
 
   const metronome = songConfig.metronome ?? getDefaultSongSettings(song ?? undefined).metronome
   const loopConfig = songConfig.loop ?? getDefaultSongSettings(song ?? undefined).loop
+  const scoreOptions = songConfig.score ?? DEFAULT_SCORE_OPTIONS
   const countdownEnabled =
     songConfig.countdownEnabled ?? getDefaultSongSettings(song ?? undefined).countdownEnabled
   const transpose = songConfig.transpose ?? getDefaultSongSettings(song ?? undefined).transpose
@@ -190,6 +201,13 @@ export default function PlaySongPage() {
     player.applyMetronomeConfig(metronome)
   }, [metronome, player])
   useEffect(() => {
+    midiState.setComputerKeyboardEnabled(!!songConfig.computerKeyboard)
+    return () => midiState.setComputerKeyboardEnabled(false)
+  }, [songConfig.computerKeyboard])
+  useEffect(() => {
+    player.setMuteOtherHand(!!songConfig.muteOtherHand)
+  }, [songConfig.muteOtherHand, player])
+  useEffect(() => {
     player.applyCountdownConfig(countdownEnabled)
   }, [countdownEnabled, player])
   useEffect(() => {
@@ -208,10 +226,29 @@ export default function PlaySongPage() {
   useEffect(() => {
     if (!song) return
     // TODO: handle invalid song. Pipe up not-found midi for 400s etc.
-    const config = getSongSettings(id, song)
+    const prefs = getPreferences()
+    const config = applyPreferences(getSongSettings(id, song), prefs)
+    recordPlayed({ id, source })
+    suppressPrefSave.current = true
+    prefsReady.current = true
     setSongConfig(config)
     player.setSong(song, config)
+    if (prefs.speed) player.setBpmModifier(prefs.speed)
   }, [song, setSongConfig, id, player])
+
+  // Persist practice preferences globally (view, hands, Wait, display options...).
+  useEffect(() => {
+    if (!prefsReady.current) return
+    if (suppressPrefSave.current) {
+      suppressPrefSave.current = false
+      return
+    }
+    savePreferences(preferencesFromConfig(songConfig))
+  }, [songConfig])
+  const speed = useAtomValue(player.getBpmModifier())
+  useEffect(() => {
+    if (prefsReady.current && !suppressPrefSave.current) savePreferences({ speed })
+  }, [speed])
 
   function showToast(msg: string) {
     const newKey = Date.now().toString()
@@ -250,9 +287,26 @@ export default function PlaySongPage() {
   }
 
   useEventListener<KeyboardEvent>('keydown', (evt: KeyboardEvent) => {
+    // Don't hijack typing or native controls (selects, inputs...).
+    const target = evt.target as HTMLElement | null
+    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+    if (evt.metaKey) return
+    const plain = !evt.ctrlKey && !evt.altKey && !evt.shiftKey
     if (evt.code === 'Space') {
       evt.preventDefault()
       player.toggle()
+    } else if (plain && evt.code === 'KeyR') {
+      player.restart()
+    } else if (plain && evt.code === 'KeyW') {
+      setSongConfig({ ...songConfig, waiting: !waiting })
+    } else if (plain && evt.code === 'KeyL') {
+      handleLoopingToggle(!isLooping)
+    } else if (plain && evt.code === 'ArrowLeft') {
+      evt.preventDefault()
+      player.seekToPreviousMeasure()
+    } else if (plain && evt.code === 'ArrowRight') {
+      evt.preventDefault()
+      player.seekToNextMeasure()
     } else if (evt.shiftKey && evt.code === 'Comma') {
       player.seekToPreviousMeasure()
     } else if (evt.shiftKey && evt.code === 'Period') {
@@ -293,7 +347,7 @@ export default function PlaySongPage() {
         start: range[0],
         end: newTime,
       })
-    } else if (evt.code === 'ArrowLeft') {
+    } else if (evt.altKey && evt.code === 'ArrowLeft') {
       if (!range) return
       const newTime = player.getPreviousMeasureTime(range[0])
       if (newTime === undefined) return
@@ -302,7 +356,7 @@ export default function PlaySongPage() {
         start: newTime,
         end: range[1],
       })
-    } else if (evt.code === 'ArrowRight') {
+    } else if (evt.altKey && evt.code === 'ArrowRight') {
       if (!range) return
       const newTime = player.getNextMeasureTime(range[0])
       if (newTime === undefined) return
@@ -414,12 +468,22 @@ export default function PlaySongPage() {
             onToggleSettings={() => setSettingsOpen((prev) => !prev)}
             onClickStats={() => setStatsVisible(!statsVisible)}
             statsVisible={statsVisible}
+            visualization={songConfig.visualization}
+            onChangeVisualization={(visualization) =>
+              setSongConfig({ ...songConfig, visualization })
+            }
+            isWaiting={waiting}
+            onToggleWaiting={handleWaitingToggle}
+            scoreOptions={scoreOptions}
+            onChangeScoreOptions={(score) => setSongConfig({ ...songConfig, score })}
           />
         )}
         <div
           className={clsx(
             'relative h-full min-h-0 min-w-0',
-            songConfig.visualization === 'sheet' ? 'bg-white' : 'bg-[#0f1014]',
+            songConfig.visualization === 'sheet' || songConfig.visualization === 'score'
+              ? 'bg-white'
+              : 'bg-[#0f1014]',
           )}
         >
           <SongVisualizer
@@ -450,7 +514,7 @@ export default function PlaySongPage() {
           ) : null}
         </div>
         {!isRecording && (
-          <div className="bg-[#141419]">
+          <div className="bg-[#0b0b0f]">
             <TimelineStrip
               song={song}
               rangeSelection={selectedRange}
@@ -477,6 +541,20 @@ export default function PlaySongPage() {
               onToggleWaiting={handleWaitingToggle}
               isMetronomeOn={metronome.enabled}
               onToggleMetronome={handleMetronomeToggle}
+              hands={hand === 'none' ? 'both' : hand}
+              metronome={metronome}
+              onChangeMetronome={(m) => setSongConfig({ ...songConfig, metronome: m })}
+              isCountdownOn={countdownEnabled}
+              onToggleCountdown={() =>
+                setSongConfig({ ...songConfig, countdownEnabled: !countdownEnabled })
+              }
+              onChangeHands={(h) =>
+                setSongConfig({
+                  ...songConfig,
+                  left: h !== 'right',
+                  right: h !== 'left',
+                })
+              }
             />
           </div>
         )}

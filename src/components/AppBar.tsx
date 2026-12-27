@@ -1,7 +1,9 @@
 import { Sizer } from '@/components'
 import { LucideGithub as GitHub, Logo, Menu, Youtube } from '@/icons'
 import clsx from 'clsx'
-import { PropsWithChildren } from 'react'
+import { applyTheme, getStoredTheme, setStoredTheme, Theme } from '@/features/theme'
+import { Moon, Sun } from 'lucide-react'
+import { PropsWithChildren, useEffect, useState } from 'react'
 import { Button, MenuItem, MenuTrigger, Menu as RacMenu, Separator } from 'react-aria-components'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Popover } from './Popover'
@@ -47,6 +49,7 @@ export default function AppBar() {
             )
           })}
           <div className="ml-auto flex items-center gap-3 pr-8 lg:pr-0">
+            <ThemeToggle />
             <NavIconButton
               to={'https://www.youtube.com/channel/UCGf2AlCRD3ZCc8ahkqBMtqA'}
               label="YouTube"
@@ -65,6 +68,28 @@ export default function AppBar() {
         </div>
       </div>
     </div>
+  )
+}
+
+function ThemeToggle() {
+  const pathname = useLocation().pathname
+  const [theme, setTheme] = useState<Theme>('dark')
+  useEffect(() => setTheme(getStoredTheme()), [])
+  const next: Theme = theme === 'dark' ? 'light' : 'dark'
+  return (
+    <button
+      type="button"
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+      onClick={() => {
+        setStoredTheme(next)
+        setTheme(next)
+        applyTheme(pathname)
+      }}
+      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-white transition-colors hover:bg-violet-700/90 active:bg-violet-800/90"
+    >
+      {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+    </button>
   )
 }
 

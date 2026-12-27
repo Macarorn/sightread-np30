@@ -173,9 +173,9 @@ export default function TimelineStrip({
     <div className="relative h-10 w-full px-3 select-none">
       <div
         ref={setRefs}
-        className="relative h-full w-full overflow-hidden rounded-md border border-[#2a2b33] bg-[#1b1c22]"
+        className="relative h-full w-full overflow-hidden rounded-md border border-white/10 bg-[#101015]"
       >
-        <div ref={progressRef} className="absolute top-0 bottom-0 left-0 bg-[rgb(31,35,45)]" />
+        <div ref={progressRef} className="absolute top-0 bottom-0 left-0 bg-violet-500/20" />
         <div className="absolute inset-0">
           {labelPositions.map(({ measureNumber, positionPx }) => {
             const position = (positionPx / width) * 100
@@ -187,7 +187,7 @@ export default function TimelineStrip({
               >
                 <div className="grid h-full grid-rows-[1fr_auto_1fr] justify-items-center">
                   <div className="h-full w-px bg-[#2a2b33]" />
-                  <span className="px-1 text-[10px] whitespace-nowrap text-[#4b4f5b]">
+                  <span className="px-1 text-[10px] whitespace-nowrap text-gray-400">
                     {measureNumber}
                   </span>
                   <div className="h-full w-px bg-[#2a2b33]" />
@@ -253,9 +253,9 @@ export default function TimelineStrip({
         )}
         <div
           ref={playheadRef}
-          className="absolute top-0 bottom-0 left-0 w-[2px] bg-white shadow-[0_0_10px_rgba(139,92,246,0.6)]"
+          className="absolute top-0 bottom-0 left-0 w-[2px] bg-violet-300 shadow-[0_0_12px_rgba(167,139,250,0.9)]"
         >
-          <div className="absolute -top-1 left-1/2 h-3 w-4 -translate-x-1/2 bg-white [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+          <div className="absolute -top-1 left-1/2 h-3 w-4 -translate-x-1/2 bg-violet-300 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
         </div>
       </div>
     </div>

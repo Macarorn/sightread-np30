@@ -166,14 +166,28 @@ function getKeyConfig() {
 }
 
 const keyboardConfig: { [key: string]: [string, number] } = getKeyConfig()
+// R and W are reserved for the player shortcuts (restart / Wait) instead of virtual piano keys.
+delete keyboardConfig.KeyR
+delete keyboardConfig.KeyW
 
 class MidiState {
   octaveDiff = 0
+  // Whether the computer keyboard acts as a piano. MIDI devices are unaffected.
+  computerKeyboardEnabled = false
   pressedNotes = new Map<number, { time: number; vel: number }>()
   keyPressedNotes = new Set<number>()
   listeners: Array<Function> = []
 
+  setComputerKeyboardEnabled(enabled: boolean) {
+    this.computerKeyboardEnabled = enabled
+    if (!enabled) {
+      this.keyPressedNotes.forEach((n) => this.release(n))
+      this.keyPressedNotes.clear()
+    }
+  }
+
   handleKeyDown(e: KeyboardEvent) {
+    if (!this.computerKeyboardEnabled) return
     let { key, code, metaKey, ctrlKey, altKey } = e
 
     if (metaKey || ctrlKey || altKey) {
@@ -212,6 +226,7 @@ class MidiState {
   }
 
   handleKeyUp(e: KeyboardEvent) {
+    if (!this.computerKeyboardEnabled && !this.keyPressedNotes.size) return
     const code = e.code
     if (code in keyboardConfig) {
       const [note, octave] = keyboardConfig[code]

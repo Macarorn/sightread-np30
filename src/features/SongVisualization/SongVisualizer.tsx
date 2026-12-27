@@ -63,6 +63,8 @@ function CanvasRenderer({
     const state: GivenState = {
       time: getTime(),
       visualization: config.visualization,
+      scoreOptions: config.score,
+      pianoRange: config.pianoRange,
       noteLabels: config.noteLabels,
       coloredNotes: config.coloredNotes,
       transpose,

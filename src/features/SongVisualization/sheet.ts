@@ -320,6 +320,7 @@ function sheetNoteColor(x: number, length: number): string {
 function renderMidiPressedKeys(state: State, inRange: (SongNote | SongMeasure)[]): void {
   const { ctx } = state
   const pressed = midiState.getPressedNotes()
+  const expected = state.player.wait ? state.player.getExpectedMidi() : undefined
   for (let note of pressed.keys()) {
     let staff: Clef = note < getNote('C4') ? 'bass' : 'treble'
     const inRangeNote = inRange.find(
@@ -341,7 +342,13 @@ function renderMidiPressedKeys(state: State, inRange: (SongNote | SongMeasure)[]
       ctx,
       canvasX,
       canvasY,
-      state.coloredNotes ? `rgba(${getNoteColor(true, key[0])},1)` : 'red',
+      expected
+        ? expected.has(+note)
+          ? '#16a34a'
+          : '#dc2626'
+        : state.coloredNotes
+          ? `rgba(${getNoteColor(true, key[0])},1)`
+          : 'red',
     )
 
     // Draw accidental (sharp or flat)

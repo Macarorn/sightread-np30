@@ -26,7 +26,7 @@ export default function PreviewIcon({ isPlaying, isLoading, onPlay }: PreviewIco
   )
   return (
     <div
-      className="absolute z-10 grid h-full w-full place-items-center bg-gray-700/70"
+      className="absolute z-10 grid h-full w-full place-items-center bg-[#374151]/70"
       onClick={(e) => e.stopPropagation()}
     >
       {icon}

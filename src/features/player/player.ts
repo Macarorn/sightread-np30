@@ -97,6 +97,7 @@ export class Player {
   range: PrimitiveAtom<null | [number, number]> = atom<null | [number, number]>(null)
   hand = 'both'
   wait = false
+  muteOtherHand = false
   songHands: { left?: number; right?: number } = {}
 
   hitNotes: Set<SongNote> = new Set()
@@ -300,7 +301,8 @@ export class Player {
       return Math.max(0, this.currentSongTime - offset)
     }
 
-    if (this.wait && !isHitNote(this, song.notes[this.currentIndex])) {
+    const pending = song.notes[this.currentIndex]
+    if (this.wait && pending && this.isActiveHand(pending) && !isHitNote(this, pending)) {
       return this.currentSongTime - offset
     }
 
@@ -337,6 +339,47 @@ export class Player {
 
   setHand(hand: any) {
     this.hand = hand
+  }
+
+  setMuteOtherHand(mute: boolean) {
+    this.muteOtherHand = mute
+  }
+
+  /** A note on the left/right track that is not the hand currently being practiced. */
+  isOtherHand(note: SongNote) {
+    const { left, right } = this.songHands
+    if (this.hand === 'both') return false
+    if (left !== note.track && right !== note.track) return false
+    return !this.isActiveHand(note)
+  }
+
+  /**
+   * Transposed MIDI notes the player is expected to be holding right now.
+   * In Wait mode this is the chord the song is waiting on; otherwise the notes
+   * sounding within a small window around the current time.
+   */
+  getExpectedMidi(windowSec = 0.15): Set<number> {
+    const out = new Set<number>()
+    const song = this.getSong()
+    if (!song) return out
+    const pending = song.notes[this.currentIndex]
+    if (this.wait && pending && this.isActiveHand(pending)) {
+      for (let i = this.currentIndex; i < song.notes.length; i++) {
+        const n = song.notes[i]
+        if (n.time - pending.time > 1e-3) break
+        if (this.isActiveHand(n)) out.add(this.getTransposedMidi(n.midiNote))
+      }
+      return out
+    }
+    const t = this.currentSongTime
+    for (let i = Math.max(0, this.currentIndex - 40); i < song.notes.length; i++) {
+      const n = song.notes[i]
+      if (n.time > t + windowSec) break
+      if (this.isActiveHand(n) && n.time + n.duration >= t - windowSec) {
+        out.add(this.getTransposedMidi(n.midiNote))
+      }
+    }
+    return out
   }
 
   getBpmIndexForTime(time: number) {
@@ -544,7 +587,11 @@ export class Player {
         }
       }
       this.playing.push(note)
-      if (!this.skipMissedNotes || !this.isActiveHand(note) || isHitNote(this, note)) {
+      const muted = this.muteOtherHand && this.isOtherHand(note)
+      if (
+        !muted &&
+        (!this.skipMissedNotes || !this.isActiveHand(note) || isHitNote(this, note))
+      ) {
         this.playNote(note)
       }
       this.currentIndex++

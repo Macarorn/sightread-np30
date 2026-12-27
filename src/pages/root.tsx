@@ -1,12 +1,15 @@
 import { GA_TRACKING_ID } from '@/features/analytics'
 import styles from '@/styles/global.css?inline'
-import { Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { applyTheme, THEME_INIT_SCRIPT } from '@/features/theme'
+import { useEffect } from 'react'
+import { Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router'
 import { Providers } from './providers'
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
@@ -66,6 +69,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    applyTheme(pathname)
+  }, [pathname])
   return (
     <Providers>
       <Outlet />

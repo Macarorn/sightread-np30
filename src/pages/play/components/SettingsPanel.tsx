@@ -380,6 +380,19 @@ export default function SettingsPanel(props: SidebarProps) {
             />
           </SettingRow>
 
+          {handsMode !== 'both' && (
+            <SettingRow
+              icon={<Hand className="h-4 w-4" />}
+              title="Mute other hand"
+              subtitle="Off keeps it playing as accompaniment"
+            >
+              <SidebarSwitch
+                isSelected={!!props.config.muteOtherHand}
+                onChange={(value) => props.onChange({ ...props.config, muteOtherHand: value })}
+              />
+            </SettingRow>
+          )}
+
           <SettingRow
             icon={<Timer className="h-4 w-4" />}
             title="Countdown"
@@ -426,11 +439,43 @@ export default function SettingsPanel(props: SidebarProps) {
               onSelectionChange={(key) => handleVisualization(key as VisualizationMode)}
               items={[
                 { id: 'falling-notes', name: 'Falling notes' },
+                { id: 'score', name: 'Score' },
                 { id: 'sheet', name: 'Sheet hero (beta)' },
               ]}
             >
               {(item) => <SelectItem>{item.name}</SelectItem>}
             </Select>
+          </SettingRow>
+          <SettingRow
+            icon={<Monitor className="h-4 w-4" />}
+            title="Keyboard range"
+            subtitle="Piano roll keys"
+          >
+            <Select
+              aria-label="Keyboard range"
+              className="w-36"
+              size="md"
+              selectedKey={props.config.pianoRange ?? 'auto'}
+              onSelectionChange={(key) =>
+                props.onChange({ ...props.config, pianoRange: key as 'auto' | '76' })
+              }
+              items={[
+                { id: 'auto', name: 'Auto (song)' },
+                { id: '76', name: '76 keys (E1-G7)' },
+              ]}
+            >
+              {(item) => <SelectItem>{item.name}</SelectItem>}
+            </Select>
+          </SettingRow>
+          <SettingRow
+            icon={<Monitor className="h-4 w-4" />}
+            title="Computer keyboard"
+            subtitle="Use it as a piano (MIDI is unaffected)"
+          >
+            <SidebarSwitch
+              isSelected={!!props.config.computerKeyboard}
+              onChange={(value) => props.onChange({ ...props.config, computerKeyboard: value })}
+            />
           </SettingRow>
           {visualization === 'sheet' && (
             <div className="ml-2 flex flex-col gap-3 border-l border-[#2b2a33] pl-9">
