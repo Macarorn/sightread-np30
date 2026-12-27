@@ -24,7 +24,8 @@ import {
 type SongsTableProps = {
   rows: SongMetadata[]
   search: string
-  onSelectRow: (id: string) => void
+  onSelectRow: (key: string) => void
+  selectedKey?: string
   lastPlayed?: Record<string, number>
   collections?: Collection[]
   onToggleCollection?: (collectionId: string, key: string) => void
@@ -73,6 +74,7 @@ export default function Table({
   rows,
   search,
   onSelectRow,
+  selectedKey,
   lastPlayed = {},
   collections = [],
   onToggleCollection,
@@ -151,7 +153,7 @@ export default function Table({
           <TableBody
             className="block flex-1 overflow-y-auto [scrollbar-gutter:stable]"
             items={sorted}
-            dependencies={[collections, lastPlayed, onToggleCollection, onNewCollectionFor]}
+            dependencies={[selectedKey, collections, lastPlayed, onToggleCollection, onNewCollectionFor]}
             renderEmptyState={() => <div className="p-5 text-2xl">No results</div>}
           >
             {(item) => {
@@ -160,8 +162,11 @@ export default function Table({
               return (
                 <Row
                   id={key}
-                  className="table w-full table-fixed cursor-pointer text-gray-900 hover:bg-violet-50"
-                  onAction={() => onSelectRow(item.id)}
+                  className={clsx(
+                    'table w-full table-fixed cursor-pointer text-gray-900 hover:bg-violet-50',
+                    key === selectedKey && 'bg-violet-100',
+                  )}
+                  onAction={() => onSelectRow(key)}
                 >
                   <Cell className="border-b border-gray-200 px-4 py-2">
                     <span className="block truncate whitespace-nowrap">{name}</span>

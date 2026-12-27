@@ -21,6 +21,7 @@ import { useAtomValue } from 'jotai'
 import * as React from 'react'
 import { useEffect, useState } from 'react'
 import { Table } from './components'
+import { PreviewPanel } from './components/PreviewPanel'
 import ManageFoldersForm from './components/AddFolderForm'
 import { SearchBox } from './components/Table/SearchBox'
 import { TableSkeleton } from './components/Table/Table'
@@ -63,8 +64,16 @@ export default function SelectSongPage() {
   let songs: SongMetadata[] = useSongManifest()
   const isInitialized = useAtomValue(isInitializedAtom)
   const [isUploadFormOpen, setUploadForm] = useState<boolean>(false)
-  const [selectedSongId, setSelectedSongId] = useState<any>('')
-  const selectedSongMeta = songs.find((s) => s.id === selectedSongId)
+  const [selectedKey, setSelectedKey] = useState<string>('')
+  const selectedSongMeta = songs.find((s) => songKey(s) === selectedKey)
+  const [isWide, setIsWide] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const update = () => setIsWide(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
   const [search, setSearch] = useState('')
   const collections = useAtomValue(collectionsAtom)
   const lastPlayed = useAtomValue(lastPlayedAtom)
@@ -128,7 +137,7 @@ export default function SelectSongPage() {
         setImportError(`No se pudo importar "${file.name}": no es un MIDI válido.`)
       }
     }
-    if (lastId) setSelectedSongId(lastId)
+    if (lastId) setSelectedKey(songKey({ id: lastId, source: 'local' }))
   }
 
   const handleAddNew = (e: any) => {
@@ -144,10 +153,10 @@ export default function SelectSongPage() {
     <>
       <title>Select a song</title>
       <SongPreviewModal
-        show={!!selectedSongId}
+        show={!!selectedSongMeta && !isWide}
         songMeta={selectedSongMeta}
         onClose={() => {
-          setSelectedSongId(null)
+          setSelectedKey('')
         }}
       />
       <Modal show={isUploadFormOpen} onClose={handleCloseAddNew} className="w-[min(100vw,500px)]">
@@ -157,7 +166,7 @@ export default function SelectSongPage() {
         <div className="shrink-0">
           <AppBar />
         </div>
-        <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-lg) flex-1 flex-col p-6">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1500px] flex-1 flex-col p-6">
           <h2 className="text-2xl font-semibold text-gray-900">Learn a song</h2>
           <Sizer height={4} />
           <h3 className="text-sm text-gray-600">
@@ -312,7 +321,8 @@ export default function SelectSongPage() {
                 <Table
                   rows={visibleSongs}
                   search={search}
-                  onSelectRow={setSelectedSongId}
+                  onSelectRow={setSelectedKey}
+                  selectedKey={selectedKey}
                   lastPlayed={lastPlayed}
                   collections={collections}
                   onToggleCollection={toggleSongInCollection}
@@ -322,6 +332,11 @@ export default function SelectSongPage() {
                 <TableSkeleton />
               )}
             </div>
+            {isWide && (
+              <div className="min-h-0 w-[380px] shrink-0">
+                <PreviewPanel songMeta={selectedSongMeta} />
+              </div>
+            )}
           </div>
         </div>
         <div className="shrink-0">

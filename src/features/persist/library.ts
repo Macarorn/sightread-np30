@@ -12,9 +12,14 @@ export type Collection = { id: string; name: string; songs: string[] }
 
 const COLLECTIONS_KEY = 'sightread:collections'
 const LAST_PLAYED_KEY = 'sightread:last-played'
+const MASTERY_KEY = 'sightread:mastery'
 
 export const collectionsAtom = jotai.atom<Collection[]>([])
 export const lastPlayedAtom = jotai.atom<Record<string, number>>({})
+
+/** Bars the user marked as mastered, per song key. `total` is the song's bar count. */
+export type Mastery = { bars: number[]; total: number }
+export const masteryAtom = jotai.atom<Record<string, Mastery>>({})
 
 const store = jotai.getDefaultStore()
 
@@ -22,6 +27,31 @@ const store = jotai.getDefaultStore()
 export function loadLibraryState() {
   store.set(collectionsAtom, Storage.get<Collection[]>(COLLECTIONS_KEY) ?? [])
   store.set(lastPlayedAtom, Storage.get<Record<string, number>>(LAST_PLAYED_KEY) ?? {})
+  store.set(masteryAtom, Storage.get<Record<string, Mastery>>(MASTERY_KEY) ?? {})
+}
+
+function saveMastery(next: Record<string, Mastery>) {
+  store.set(masteryAtom, next)
+  Storage.set(MASTERY_KEY, next)
+}
+
+export function toggleMasteredBar(key: string, bar: number, total: number) {
+  const all = store.get(masteryAtom)
+  const bars = all[key]?.bars ?? []
+  const next = bars.includes(bar) ? bars.filter((b) => b !== bar) : [...bars, bar]
+  saveMastery({ ...all, [key]: { bars: next, total } })
+}
+
+export function setAllMasteredBars(key: string, total: number, mastered: boolean) {
+  saveMastery({
+    ...store.get(masteryAtom),
+    [key]: { bars: mastered ? Array.from({ length: total }, (_, i) => i + 1) : [], total },
+  })
+}
+
+export function resetMastery(key: string) {
+  const { [key]: _removed, ...rest } = store.get(masteryAtom)
+  saveMastery(rest)
 }
 
 export function songKey(song: Pick<SongMetadata, 'id' | 'source'>) {
