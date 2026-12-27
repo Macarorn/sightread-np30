@@ -166,17 +166,41 @@ export default function SelectSongPage() {
         <div className="shrink-0">
           <AppBar />
         </div>
-        <div className="mx-auto flex min-h-0 w-full max-w-[1500px] flex-1 flex-col p-6">
-          <h2 className="text-2xl font-semibold text-gray-900">Learn a song</h2>
-          <Sizer height={4} />
-          <h3 className="text-sm text-gray-600">
-            Select a song, choose your settings, and begin learning
-          </h3>
-          <Sizer height={16} />
-          <div className="flex items-center gap-4">
-            <div className="flex-1">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1500px] flex-1 flex-col px-6 pt-4 pb-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h2 className="mr-2 text-xl font-semibold whitespace-nowrap text-gray-900">
+              Learn a song
+            </h2>
+            <div className="min-w-[200px] flex-1">
               <SearchBox placeholder={'Search Titles'} onSearch={setSearch} autoFocus={true} />
             </div>
+              <div role="group" aria-label="Song library filter" className="flex items-center gap-1">
+            {(
+              [
+                ['all', 'All'],
+                ['builtin', 'Built-in'],
+                ['imported', 'Imported'],
+                ['server', 'Server'],
+              ] as const
+            )
+              .filter(([type]) => type !== 'server' || counts.server > 0)
+              .map(([type, label]) => (
+              <button
+                key={type}
+                aria-pressed={view.type === type}
+                onClick={() => setView({ type } as View)}
+                className={clsx(
+                  'cursor-pointer rounded-md px-3 py-1 text-sm font-medium transition',
+                  view.type === type
+                    ? 'bg-violet-600 text-white'
+                    : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
+                )}
+              >
+                {label} <span className="opacity-70">{counts[type]}</span>
+              </button>
+            ))}
+          </div>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -210,33 +234,6 @@ export default function SelectSongPage() {
             </button>
           </div>
           {importError && <p className="mt-2 text-sm text-red-600">{importError}</p>}
-          <Sizer height={12} />
-          <div role="group" aria-label="Song library filter" className="flex items-center gap-1">
-            {(
-              [
-                ['all', 'All'],
-                ['builtin', 'Built-in'],
-                ['imported', 'Imported'],
-                ['server', 'Server'],
-              ] as const
-            )
-              .filter(([type]) => type !== 'server' || counts.server > 0)
-              .map(([type, label]) => (
-              <button
-                key={type}
-                aria-pressed={view.type === type}
-                onClick={() => setView({ type } as View)}
-                className={clsx(
-                  'cursor-pointer rounded-md px-3 py-1 text-sm font-medium transition',
-                  view.type === type
-                    ? 'bg-violet-600 text-white'
-                    : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
-                )}
-              >
-                {label} <span className="opacity-70">{counts[type]}</span>
-              </button>
-            ))}
-          </div>
           <Sizer height={12} />
           <div className="flex min-h-0 flex-1 gap-4">
             <aside className="hidden w-52 shrink-0 flex-col gap-1 overflow-y-auto md:flex">

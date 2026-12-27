@@ -97,7 +97,7 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
   const light = view !== 'falling-notes'
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto [&>*]:shrink-0 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
       <h3
         className="shrink-0 truncate text-lg leading-tight font-semibold text-gray-900"
         title={title}
@@ -107,7 +107,7 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
 
       <div>
         <div
-          className="relative h-48 shrink-0 overflow-hidden rounded-xl border border-gray-200"
+          className="relative h-40 shrink-0 overflow-hidden rounded-xl border border-gray-200"
           style={{ background: light ? '#ffffff' : '#21242b' }}
         >
           <ScaledView key={view} scale={VIEW_SCALE[view]}>
@@ -157,26 +157,26 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
 
       <div className="flex gap-2">
         <Button
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 py-3 font-semibold text-white shadow transition hover:bg-violet-500 active:bg-violet-700"
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 py-2 font-semibold text-white shadow transition hover:bg-violet-500 active:bg-violet-700"
           onPress={() => open(false)}
         >
           <Play className="h-4 w-4" /> Play
         </Button>
         <Button
-          className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-800 transition hover:bg-gray-50"
+          className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-800 transition hover:bg-gray-50"
           onPress={() => open(true)}
         >
           <Target className="h-4 w-4" /> Practice
         </Button>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-2.5">
         <div className="flex items-start justify-between">
           <div>
             <div className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
               Progress
             </div>
-            <div className="mt-1 text-2xl font-semibold text-gray-900">{percent}% mastered</div>
+            <div className="text-xl leading-tight font-semibold text-gray-900">{percent}% mastered</div>
             <div className="text-xs text-gray-500">
               {mastered.length} / {bars} bars mastered
             </div>
@@ -209,7 +209,7 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
           </div>
         </div>
         <div
-          className={clsx('mt-3 flex gap-px', expanded && 'flex-wrap')}
+          className={clsx('mt-2 flex gap-px', expanded && 'flex-wrap')}
           aria-label="Bars"
         >
           {Array.from({ length: bars }, (_, i) => i + 1).map((bar) => {
@@ -230,8 +230,7 @@ function Panel({ songMeta }: { songMeta: SongMetadata }) {
             )
           })}
         </div>
-        <p className="mt-2 text-[11px] text-gray-400">Click a bar to mark it as mastered.</p>
-      </div>
+              </div>
     </div>
   )
 }
