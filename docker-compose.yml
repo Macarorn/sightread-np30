@@ -9,5 +9,5 @@ services:
     ports:
       - '8080:80'
     volumes:
-      # MIDI files placed here are shared by every device (shown as "Server" in the library).
-      - ./midi:/usr/share/nginx/library:ro
+      # MIDI files placed here are shared by every device; the Import button writes here (shown as "Server" in the library).
+      - ./midi:/usr/share/nginx/library

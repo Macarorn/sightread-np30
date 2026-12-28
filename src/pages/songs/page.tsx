@@ -10,6 +10,7 @@ import {
   songKey,
   toggleSongInCollection,
 } from '@/features/persist/library'
+import { serverAvailableAtom, uploadToServer } from '@/features/data/library'
 import { importMidiFile, isInitializedAtom, localDirsAtom } from '@/features/persist/persistence'
 import { SongPreviewModal } from '@/features/SongPreview'
 import { useEventListener } from '@/hooks'
@@ -64,6 +65,7 @@ export default function SelectSongPage() {
   let songs: SongMetadata[] = useSongManifest()
   const isInitialized = useAtomValue(isInitializedAtom)
   const [isUploadFormOpen, setUploadForm] = useState<boolean>(false)
+  const serverAvailable = useAtomValue(serverAvailableAtom)
   const [selectedKey, setSelectedKey] = useState<string>('')
   const selectedSongMeta = songs.find((s) => songKey(s) === selectedKey)
   const [isWide, setIsWide] = useState(false)
@@ -130,14 +132,21 @@ export default function SelectSongPage() {
     e.target.value = ''
     setImportError('')
     let lastId = ''
+    let lastSource: 'local' | 'server' = 'local'
     for (const file of files) {
       try {
-        lastId = await importMidiFile(file)
+        if (serverAvailable) {
+          lastId = await uploadToServer(file)
+          lastSource = 'server'
+        } else {
+          lastId = await importMidiFile(file)
+          lastSource = 'local'
+        }
       } catch (err) {
         setImportError(`No se pudo importar "${file.name}": no es un MIDI válido.`)
       }
     }
-    if (lastId) setSelectedKey(songKey({ id: lastId, source: 'local' }))
+    if (lastId) setSelectedKey(songKey({ id: lastId, source: lastSource }))
   }
 
   const handleAddNew = (e: any) => {

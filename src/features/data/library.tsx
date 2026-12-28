@@ -1,7 +1,7 @@
 import builtinSongManifest from '@/manifest.json'
 import { SongMetadata, SongSource } from '@/types'
 import { getKey } from '@/utils'
-import { atom, useAtomValue } from 'jotai'
+import { atom, getDefaultStore, useAtomValue } from 'jotai'
 import { localSongsAtom } from '../persist'
 import { parseMidi } from '../parsers'
 import { getServerSongUrl } from './index'
@@ -13,6 +13,16 @@ async function listDir(path: string): Promise<ListingEntry[]> {
   const res = await fetch(`/library/${path}`, { headers: { Accept: 'application/json' } })
   if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return []
   return res.json()
+}
+
+/** True when the page is served by the Docker image, whose /library/ accepts uploads. */
+async function probeServer(): Promise<boolean> {
+  try {
+    const res = await fetch('/library/', { headers: { Accept: 'application/json' } })
+    return res.ok && (res.headers.get('content-type') ?? '').includes('json')
+  } catch {
+    return false
+  }
 }
 
 async function loadServerSongs(): Promise<SongMetadata[]> {
@@ -51,8 +61,23 @@ async function loadServerSongs(): Promise<SongMetadata[]> {
 }
 
 const serverSongsAtom = atom<SongMetadata[]>([])
-serverSongsAtom.onMount = (set) => {
-  loadServerSongs().then(set)
+export const serverAvailableAtom = atom(false)
+async function refreshServerSongs() {
+  const store = getDefaultStore()
+  store.set(serverAvailableAtom, await probeServer())
+  store.set(serverSongsAtom, await loadServerSongs())
+}
+serverSongsAtom.onMount = () => {
+  refreshServerSongs()
+}
+
+/** Saves a MIDI file into the server's shared library. Returns the new song id. */
+export async function uploadToServer(file: File): Promise<string> {
+  const name = file.name.replace(/[^\w .()\-]/g, '_')
+  const res = await fetch(getServerSongUrl(name), { method: 'PUT', body: file })
+  if (!res.ok) throw new Error(`Upload failed (${res.status})`)
+  await refreshServerSongs()
+  return name
 }
 
 const builtinMetadata: Array<[string, SongMetadata]> = Object.values(builtinSongManifest).map(

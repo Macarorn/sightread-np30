@@ -30,8 +30,10 @@ Install Tailscale (Windows/Mac/Android/iOS), sign in with the **same account**, 
 
 ## Shared MIDI library
 
-Imports done inside the app live in that browser only. To have songs on every device, copy
-`.mid` files into `~/sightread/midi` on the server (subfolders work). They show up under
+When you open the app from the server, **Importar MIDI** saves the file on the server
+(`~/sightread/midi`), so it shows up on every device. (When running locally with `bun run dev`
+there is no server folder, so imports stay in that browser.) You can also copy `.mid` files into
+`~/sightread/midi` yourself (subfolders work). They show up under
 **Server** in Learn a song, no restart needed:
 
 ```bash
