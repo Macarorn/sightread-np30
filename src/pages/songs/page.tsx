@@ -236,7 +236,7 @@ export default function SelectSongPage() {
           {importError && <p className="mt-2 text-sm text-red-600">{importError}</p>}
           <Sizer height={12} />
           <div className="flex min-h-0 flex-1 gap-4">
-            <aside className="hidden w-52 shrink-0 flex-col gap-1 overflow-y-auto md:flex">
+            <aside className="hidden w-40 shrink-0 flex-col gap-1 overflow-y-auto md:flex">
               <SidebarItem
                 icon={<Library size={16} />}
                 label="All songs"

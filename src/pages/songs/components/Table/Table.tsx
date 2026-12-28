@@ -137,13 +137,13 @@ export default function Table({
             <Column id="title" isRowHeader allowsSorting className={clsx(headerClass, 'text-left')}>
               {({ sortDirection }) => <SortHeader label="Title" sortDirection={sortDirection} />}
             </Column>
-            <Column id="composer" allowsSorting className={clsx(headerClass, 'w-52 text-left')}>
+            <Column id="composer" allowsSorting className={clsx(headerClass, 'w-40 text-left')}>
               {({ sortDirection }) => <SortHeader label="Composer" sortDirection={sortDirection} />}
             </Column>
-            <Column id="lastPlayed" allowsSorting className={clsx(headerClass, 'w-40 text-left')}>
+            <Column id="lastPlayed" allowsSorting className={clsx(headerClass, 'w-28 text-left')}>
               {({ sortDirection }) => <SortHeader label="Last played" sortDirection={sortDirection} />}
             </Column>
-            <Column id="duration" allowsSorting className={clsx(headerClass, 'w-32 text-right')}>
+            <Column id="duration" allowsSorting className={clsx(headerClass, 'w-24 text-right')}>
               {({ sortDirection }) => <SortHeader label="Length" sortDirection={sortDirection} right />}
             </Column>
             <Column id="actions" className={clsx(headerClass, 'w-14')}>
@@ -171,14 +171,14 @@ export default function Table({
                   <Cell className="border-b border-gray-200 px-4 py-2">
                     <span className="block truncate whitespace-nowrap">{name}</span>
                   </Cell>
-                  <Cell className="w-52 border-b border-gray-200 px-4 py-2 text-gray-500">
+                  <Cell className="w-40 border-b border-gray-200 px-4 py-2 text-gray-500">
                     <span className="block truncate whitespace-nowrap">{composer || '-'}</span>
                   </Cell>
-                  <Cell className="w-40 border-b border-gray-200 px-4 py-2 text-gray-500">
+                  <Cell className="w-28 border-b border-gray-200 px-4 py-2 text-gray-500">
                     {timeAgo(lastPlayed[key])}
                   </Cell>
                   <Cell
-                    className="w-32 border-b border-gray-200 px-4 py-2 text-right text-gray-500"
+                    className="w-24 border-b border-gray-200 px-4 py-2 text-right text-gray-500"
                     style={{ paddingRight: 'calc(1rem + var(--sort-icon-gap))' }}
                   >
                     {formatTime(Number(item.duration))}
