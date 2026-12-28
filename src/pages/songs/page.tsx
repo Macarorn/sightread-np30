@@ -192,7 +192,7 @@ export default function SelectSongPage() {
                 ['server', 'Server'],
               ] as const
             )
-              .filter(([type]) => type !== 'server' || counts.server > 0)
+              .filter(([type]) => type !== 'server' || serverAvailable || counts.server > 0)
               .map(([type, label]) => (
               <button
                 key={type}
